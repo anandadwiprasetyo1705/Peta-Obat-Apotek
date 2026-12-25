@@ -1,134 +1,223 @@
 <!doctype html>
 <html lang="id">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0E4A40">
-<title>Peta Obat Lily</title>
-<meta name="description" content="Pengelompokan penjualan obat Apotek Lily dengan K-Means dan K-Medoids, dievaluasi memakai Davies-Bouldin Index.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0E4A40" />
+    <title>Peta Obat</title>
+    <meta
+      name="description"
+      content="Pengelompokan penjualan obat (Dataset IRPD, Mendeley Data) dengan K-Means dan K-Medoids, dievaluasi memakai Davies-Bouldin Index."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Header & menu -->
+    <header class="site-header">
+      <div class="in header-row">
+        <a class="logo" href="#beranda" aria-label="Peta Obat, ke atas">
+          <span class="logo-mark" aria-hidden="true">&#8478;</span>
+          <span class="logo-text"
+            ><b>Peta Obat</b><small>Klasterisasi penjualan obat</small></span
+          >
+        </a>
 
-<!-- Header & menu -->
-<header class="site-header">
-  <div class="in header-row">
-    <a class="logo" href="#beranda" aria-label="Peta Obat Lily, ke atas">
-      <span class="logo-mark" aria-hidden="true">&#8478;</span>
-      <span class="logo-text"><b>Peta Obat Lily</b><small>Apotek Lily, Bekasi</small></span>
-    </a>
+        <nav class="main-nav" id="nav" aria-label="Menu utama">
+          <a href="#beranda" data-sec="beranda">Unggah</a>
+          <a href="#sec-eval" data-sec="sec-eval">Evaluasi</a>
+          <a href="#sec-plot" data-sec="sec-plot">Sebaran</a>
+          <a href="#sec-rec" data-sec="sec-rec">Rekomendasi</a>
+          <a href="#sec-table" data-sec="sec-table">Daftar Obat</a>
+        </nav>
 
-    <nav class="main-nav" id="nav" aria-label="Menu utama">
-      <a href="#beranda" data-sec="beranda">Unggah</a>
-      <a href="#sec-eval" data-sec="sec-eval">Evaluasi</a>
-      <a href="#sec-plot" data-sec="sec-plot">Sebaran</a>
-      <a href="#sec-rec" data-sec="sec-rec">Rekomendasi</a>
-      <a href="#sec-table" data-sec="sec-table">Daftar Obat</a>
-    </nav>
-
-    <div class="header-tools">
-      <button class="icon-btn" id="theme" type="button" aria-label="Ganti tema terang atau gelap">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      </button>
-      <button class="icon-btn menu-toggle" id="menuBtn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="nav">
-        <svg class="bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        <svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-  </div>
-</header>
-
-<!-- Hero & unggah berkas -->
-<section class="intro" id="beranda">
-  <div class="in">
-    <h1>Penjualan obat Apotek Lily</h1>
-    <p class="lead">Unggah rekap penjualan, dan obat akan dikelompokkan menjadi penjualan tinggi, sedang, dan rendah, lengkap dengan saran stoknya. Data diproses di browser Anda dan tidak dikirim ke mana pun.</p>
-
-    <div class="intake">
-      <div class="drop" id="drop">
-        <strong>Unggah berkas penjualan</strong>
-        <small>Seret berkas ke sini atau pilih dari perangkat. Format .xlsx, .xls, atau .csv. Boleh data bulanan per obat (480 baris) maupun rekap total per obat.</small>
-        <div class="row">
-          <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
-          <button class="btn" id="pick" type="button">Pilih berkas</button>
-          <button class="btn ghost" id="sample" type="button">Pakai data contoh</button>
+        <div class="header-tools">
+          <button
+            class="icon-btn"
+            id="theme"
+            type="button"
+            aria-label="Ganti tema terang atau gelap"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+            </svg>
+          </button>
+          <button
+            class="icon-btn menu-toggle"
+            id="menuBtn"
+            type="button"
+            aria-label="Buka menu"
+            aria-expanded="false"
+            aria-controls="nav"
+          >
+            <svg class="bars" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            <svg class="x" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
         </div>
       </div>
-      <div class="settings">
-        <div class="fields2">
-          <div class="field"><label for="k">Jumlah klaster (K)</label>
-            <select id="k"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
-          <div class="field"><label for="seed">Seed acak</label>
-            <input id="seed" type="number" value="42" min="0" step="1" inputmode="numeric"></div>
-        </div>
-        <small>Proposal menetapkan K = 3 (tinggi, sedang, rendah). Ubah K hanya untuk melihat pengaruhnya pada DBI.</small>
-      </div>
-    </div>
-  </div>
-</section>
+    </header>
 
-<main>
-  <div class="in">
-    <div class="statusbar" id="status" aria-live="polite"></div>
-    <div id="errbox"></div>
+    <!-- Hero & unggah berkas -->
+    <section class="intro" id="beranda">
+      <div class="in">
+        <h1>Klasterisasi penjualan obat</h1>
+        <p class="lead">
+          Unggah rekap penjualan, dan obat akan dikelompokkan menjadi penjualan
+          tinggi, sedang, dan rendah, lengkap dengan saran stoknya. Data
+          diproses di browser Anda dan tidak dikirim ke mana pun.
+        </p>
 
-    <section class="blk" id="sec-eval">
-      <h2>Evaluasi: algoritma mana yang lebih baik?</h2>
-      <p class="sub">Davies-Bouldin Index (DBI) menilai seberapa padat tiap klaster dan seberapa jauh antar klaster. Nilai yang lebih kecil berarti pengelompokan lebih baik.</p>
-      <div class="two">
-        <div class="panel" id="verdict"></div>
-        <div class="panel" id="sweep"></div>
-      </div>
-    </section>
-
-    <section class="blk" id="sec-plot">
-      <h2>Sebaran obat per klaster</h2>
-      <p class="sub">Tiap titik adalah satu obat. Posisi menunjukkan total unit dan total pendapatan setahun, ukuran titik menunjukkan harga satuan. Arahkan kursor atau ketuk titik untuk melihat nama obat.</p>
-      <div class="panel">
-        <div class="plothead">
-          <div class="seg" role="radiogroup" aria-label="Algoritma yang ditampilkan">
-            <input type="radio" name="alg" id="alg-km" value="kmeans"><label for="alg-km">K-Means</label>
-            <input type="radio" name="alg" id="alg-kd" value="kmedoids"><label for="alg-kd">K-Medoids</label>
+        <div class="intake">
+          <div class="drop" id="drop">
+            <strong>Unggah berkas penjualan</strong>
+            <small
+              >Seret berkas ke sini atau pilih dari perangkat. Format .xlsx,
+              .xls, atau .csv. Boleh data bulanan per obat (misalnya 167 obat x
+              12 bulan = 2.004 baris) maupun rekap total per obat.</small
+            >
+            <div class="row">
+              <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden />
+              <button class="btn" id="pick" type="button">Pilih berkas</button>
+              <button class="btn ghost" id="sample" type="button">
+                Pakai data contoh
+              </button>
+            </div>
           </div>
-          <div class="legend" id="legend"></div>
+          <div class="settings">
+            <div class="fields2">
+              <div class="field">
+                <label for="k">Jumlah klaster (K)</label>
+                <select id="k">
+                  <option>2</option>
+                  <option selected>3</option>
+                  <option>4</option>
+                  <option>5</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="seed">Seed acak</label>
+                <input
+                  id="seed"
+                  type="number"
+                  value="42"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                />
+              </div>
+            </div>
+            <small
+              >Standarnya K = 3 (tinggi, sedang, rendah). Ubah K hanya untuk
+              melihat pengaruhnya pada DBI.</small
+            >
+          </div>
         </div>
-        <div id="plot"><div class="tip" id="tip" hidden></div></div>
-        <div class="readout" id="readout"></div>
       </div>
     </section>
 
-    <section class="blk" id="sec-rec">
-      <h2>Profil klaster dan rekomendasi stok</h2>
-      <p class="sub" id="rec-sub"></p>
-      <div class="cards" id="cards"></div>
-    </section>
+    <main>
+      <div class="in">
+        <div class="statusbar" id="status" aria-live="polite"></div>
+        <div id="errbox"></div>
 
-    <section class="blk" id="sec-table">
-      <h2>Daftar obat dan klasternya</h2>
-      <div class="panel">
-        <div class="tools">
-          <input type="search" id="q" placeholder="Cari nama obat atau kategori" aria-label="Cari obat">
-          <select id="fl" aria-label="Saring menurut klaster"></select>
-          <button class="btn" id="copy" type="button">Salin hasil</button>
-          <span class="toast" id="toast" role="status"></span>
-        </div>
-        <div class="scroll"><table id="tbl"></table></div>
+        <section class="blk" id="sec-eval">
+          <h2>Evaluasi: algoritma mana yang lebih baik?</h2>
+          <p class="sub">
+            Davies-Bouldin Index (DBI) menilai seberapa padat tiap klaster dan
+            seberapa jauh antar klaster. Nilai yang lebih kecil berarti
+            pengelompokan lebih baik.
+          </p>
+          <div class="two">
+            <div class="panel" id="verdict"></div>
+            <div class="panel" id="sweep"></div>
+          </div>
+        </section>
+
+        <section class="blk" id="sec-plot">
+          <h2>Sebaran obat per klaster</h2>
+          <p class="sub">
+            Tiap titik adalah satu obat. Posisi menunjukkan total unit dan total
+            pendapatan setahun, ukuran titik menunjukkan harga satuan. Arahkan
+            kursor atau ketuk titik untuk melihat nama obat.
+          </p>
+          <div class="panel">
+            <div class="plothead">
+              <div
+                class="seg"
+                role="radiogroup"
+                aria-label="Algoritma yang ditampilkan"
+              >
+                <input
+                  type="radio"
+                  name="alg"
+                  id="alg-km"
+                  value="kmeans"
+                /><label for="alg-km">K-Means</label>
+                <input
+                  type="radio"
+                  name="alg"
+                  id="alg-kd"
+                  value="kmedoids"
+                /><label for="alg-kd">K-Medoids</label>
+              </div>
+              <div class="legend" id="legend"></div>
+            </div>
+            <div id="plot"><div class="tip" id="tip" hidden></div></div>
+            <div class="readout" id="readout"></div>
+          </div>
+        </section>
+
+        <section class="blk" id="sec-rec">
+          <h2>Profil klaster dan rekomendasi stok</h2>
+          <p class="sub" id="rec-sub"></p>
+          <div class="cards" id="cards"></div>
+        </section>
+
+        <section class="blk" id="sec-table">
+          <h2>Daftar obat dan klasternya</h2>
+          <div class="panel">
+            <div class="tools">
+              <input
+                type="search"
+                id="q"
+                placeholder="Cari nama obat atau kategori"
+                aria-label="Cari obat"
+              />
+              <select id="fl" aria-label="Saring menurut klaster"></select>
+              <button class="btn" id="copy" type="button">Salin hasil</button>
+              <span class="toast" id="toast" role="status"></span>
+            </div>
+            <div class="scroll"><table id="tbl"></table></div>
+          </div>
+          <details class="how">
+            <summary>Cara perhitungan</summary>
+            <ul id="how"></ul>
+          </details>
+        </section>
       </div>
-      <details class="how">
-        <summary>Cara perhitungan</summary>
-        <ul id="how"></ul>
-      </details>
-    </section>
-  </div>
-</main>
+    </main>
 
-<footer>
-  <div class="in">Peta Obat Lily &middot; Proyek Deep Learning, Informatika UBHARA Jaya &middot; Hasil klaster adalah bahan pertimbangan pengelola, bukan keputusan pemesanan otomatis.</div>
-</footer>
+    <footer>
+      <div class="in">
+        Peta Obat &middot; Hasil klaster adalah bahan pertimbangan pengelola,
+        bukan keputusan pemesanan otomatis.
+      </div>
+    </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="script.js"></script>
-</body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="data.js"></script>
+    <script src="core.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
